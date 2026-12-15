@@ -1,79 +1,626 @@
-高一必修物理
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>高一必修物理｜1+N 因果推演記憶矩陣</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --border: #475569;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 48px;
+    }
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-top {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+    }
+    .badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 18px auto;
+      padding: 0 16px;
+    }
+    .control-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .row-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    select {
+      flex: 1;
+      min-width: 240px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      outline: none;
+    }
+    select:focus { border-color: var(--accent); }
+    button {
+      background: var(--card-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button:hover { background: #475569; }
+    button:active { transform: scale(0.98); }
+    button.primary { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    button.primary:hover { background: var(--accent-hover); color: #fff; }
+    button.warn { background: rgba(245, 158, 11, 0.2); border-color: var(--warning); color: #fcd34d; }
+    button.success { background: rgba(34, 197, 94, 0.2); border-color: var(--success); color: #86efac; }
+    .topic-meta {
+      background: rgba(15, 23, 42, 0.6);
+      border-left: 4px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+    .table-wrapper {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 13px 14px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 0.96rem;
+    }
+    th {
+      background: #0f172a;
+      color: var(--accent);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    td:first-child, th:first-child {
+      position: sticky;
+      left: 0;
+      background: #162032;
+      font-weight: 700;
+      color: #e2e8f0;
+      min-width: 135px;
+      max-width: 170px;
+      z-index: 6;
+      border-right: 2px solid var(--accent);
+    }
+    th:first-child { z-index: 10; background: #090d16; }
+    tr:nth-child(even) td:not(:first-child) {
+      background: rgba(15, 23, 42, 0.35);
+    }
+    .cell-interactive {
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      position: relative;
+      user-select: none;
+    }
+    .cell-masked {
+      background: #0f172a !important;
+      color: transparent !important;
+      text-shadow: none !important;
+    }
+    .cell-masked::after {
+      content: "點擊揭曉答案";
+      position: absolute;
+      inset: 6px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px dashed rgba(56, 189, 248, 0.5);
+      border-radius: 6px;
+      color: var(--accent);
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+    .cell-revealed {
+      background: rgba(34, 197, 94, 0.14) !important;
+      box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.45);
+    }
+    .import-box {
+      margin-top: 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .import-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.98rem;
+    }
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      margin-top: 12px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    .hint {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    @media (max-width: 640px) {
+      h1 { font-size: 1.08rem; }
+      th, td { padding: 10px 10px; font-size: 0.88rem; }
+      td:first-child, th:first-child { min-width: 105px; max-width: 125px; }
+    }
+  </style>
+</head>
+<body>
 
-😃 [PHY-1-1] 高一物理 ch.1科學態度與方法1-1 科學的態度1-2 科學的方法1-3 物理學的演進1-4 物理量的單位（120 份來源）
+<header>
+  <div class="header-top">
+    <h1>高一必修物理｜1+N 因果推演記憶矩陣</h1>
+    <span class="badge" id="versionBadge">全冊 Ch.1 ~ Ch.7 完整版</span>
+  </div>
+</header>
 
-😃 [PHY-1-1] 高一物理 ch.1科學態度與方法1-1 科學的態度1-2 科學的方法1-3 物理學的演進1-4 物理量的單位 （8 份來源）
+<div class="container">
+  <div class="control-panel">
+    <div class="row-controls">
+      <select id="topicSelect" aria-label="選擇章節主題"></select>
+    </div>
+    <div class="row-controls">
+      <button class="warn" id="btnMaskRandom">🎲 隨機挖空 (50%)</button>
+      <button class="warn" id="btnMaskCore">🎯 遮蔽核心推演列</button>
+      <button class="primary" id="btnMaskAll">🙈 全部遮蔽測驗</button>
+      <button class="success" id="btnRevealAll">👁️ 全部顯示答案</button>
+    </div>
+    <div class="topic-meta" id="topicMeta"></div>
+  </div>
 
-😃 [PHY-1-2] 高一物理 ch.2物質的組成與交互作用2-1物質的組成--物質的三態2-2原子的尺度與結構-原子結構發展史2-3物質間的交互作用2-3-1重力萬有引力重力場2-3-2電磁力2-3-3強力2-3-4弱力（129 份來源）
+  <div class="table-wrapper">
+    <table id="matrixTable">
+      <thead id="tableHead"></thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
 
-😃 [PHY-1-2] 高一物理 ch.2物質的組成與交互作用2-1物質的組成物質的三態2-2原子的尺度與結構-原子結構發展史2-3物質間的交互作用2-3-1重力萬有引力重力場2-3-2電磁力2-3-3強力2-3-4弱力（90 份來源）
+  <details class="import-box">
+    <summary>➕ 貼上自訂 1+N 表格資料或筆記目錄（自動解析新增）</summary>
+    <p class="hint">
+      支援兩種格式：<br>
+      1. <b>表格文字</b>：第一行為標題列（以 <code>|</code> 或 Tab 分隔），第二行起為各比較維度。<br>
+      2. <b>目錄條列</b>：直接貼上含有 <code>[PHY-1-X]</code> 的章節目錄，系統會自動建立對應章節卡片。
+    </p>
+    <textarea id="customInput" placeholder="範例表格格式：
+比較項目 | 自由落體 | 鉛直上拋
+初速度 v₀ | 0 | 向上 v₀ (> 0)
+加速度 a | 恆向下 g | 恆向下 g（最高點仍為 g，非 0）
+對稱性 | 無對稱，速度持續增加 | 上升時間 = 下降時間，同高度速率相等"></textarea>
+    <div class="row-controls" style="margin-top:10px;">
+      <button class="primary" id="btnImport">匯入並切換至此表</button>
+      <button id="btnResetDefault">恢復內建全冊資料</button>
+    </div>
+  </details>
+</div>
 
-😃 [PHY-1-2] 高一物理 ch.2物質的組成與交互作用2-1物質的組成物質的三態2-2原子的尺度與結構-原子結構發展史2-3物質間的交互作用2-3-1重力萬有引力重力場2-3-2電磁力2-3-3強力2-3-4弱力（11 份來源）
+<script>
+  // 使用獨立版本金鑰，徹底避免舊版 localStorage 殘留干擾
+  const STORAGE_KEY = "phy1_1n_matrix_2026_v2";
 
-😃 [PHY-1-2] 高一物理 ch.2物質的組成與交互作用2-1物質的組成物質的三態2-2原子的尺度與結構-原子結構發展史2-3物質間的交互作用2-3-1重力萬有引力重力場2-3-2電磁力2-3-3強力2-3-4弱力（10 份來源）
+  const DEFAULT_TOPICS = [
+    {
+      id: "PHY-1-1",
+      title: "[PHY-1-1] Ch.1 科學態度與方法｜國際單位制 (SI) 與物理演進",
+      syllabus: "1-1 科學的態度 ｜ 1-2 科學的方法 ｜ 1-3 物理學的演進 ｜ 1-4 物理量的單位（7個基本量與導出量）",
+      headers: ["1+N 推演維度", "基本物理量 (7大基礎)", "導出物理量 (公式組合)", "因次檢驗與數量級估算"],
+      rows: [
+        ["核心定義 (1)", "獨立定義、無法再拆解的基礎測量尺度", "由基本物理量透過乘除運算組合而成", "利用 [L]、[M]、[T] 檢驗公式兩側單位是否一致"],
+        ["代表項目 (N1)", "長度(m)、質量(kg)、時間(s)、電流(A)、溫度(K)、物質量(mol)、光強度(cd)", "速度(m/s)、加速度(m/s²)、力(N = kg·m/s²)、能量(J = N·m)", "1 奈米(nm) = 10⁻⁹ m；1 微米(μm) = 10⁻⁶ m；1 埃(Å) = 10⁻¹⁰ m"],
+        ["高頻迷思破解 (N2)", "「重量(N)」是力（導出量），「質量(kg)」才是基本量", "牛頓(N)與焦耳(J)雖有專有名稱，本質仍為導出單位", "等式兩邊單位不同必錯；單位相同則物理意義未必完全正確"],
+        ["物理學演進主軸 (N3)", "伽利略（實驗與慣性）→ 牛頓（古典力學大統一）", "法拉第與馬克士威（電磁學大統一，預言電磁波即光）", "愛因斯坦（相對論與光量子）→ 近代量子力學"]
+      ]
+    },
+    {
+      id: "PHY-1-2",
+      title: "[PHY-1-2] Ch.2 物質的組成與交互作用｜四大基本交互作用",
+      syllabus: "2-1 物質的三態 ｜ 2-2 原子結構發展史 ｜ 2-3-1 重力 ｜ 2-3-2 電磁力 ｜ 2-3-3 強力 ｜ 2-3-4 弱力",
+      headers: ["1+N 推演維度", "重力 (萬有引力)", "電磁力", "強力 (核力)", "弱力"],
+      rows: [
+        ["作用對象 (1)", "所有具「質量」的物質之間", "帶有「電荷」或具磁性的粒子之間", "原子核內的「夸克」與「核子(質子、中子)」", "夸克與輕子（引發粒子種類改變）"],
+        ["作用範圍 (N1)", "無限遠（隨距離平方成反比衰減）", "無限遠（隨距離平方成反比衰減）", "極短程（約 10⁻¹⁵ m，僅限原子核內）", "極短程（約 10⁻¹⁸ m，比強力更短）"],
+        ["相對強度排序 (N2)", "第 4 名（最弱，但具累積性主導天體運行）", "第 2 名（約為強力的 1/137）", "第 1 名（最強，克服質子間靜電排斥力）", "第 3 名（約為強力的 10⁻¹³ 倍）"],
+        ["日常與自然現象 (N3)", "地球繞日、潮汐現象、自由落體", "摩擦力、彈力、正向力、化學鍵結", "太陽核心核融合、維持原子核穩定不瓦解", "中子衰變為質子（β 衰變）、放射性同位素定年"]
+      ]
+    },
+    {
+      id: "PHY-1-2B",
+      title: "[PHY-1-2 延伸] Ch.2-2 原子結構發展史（1+N 實驗證據推演）",
+      syllabus: "道耳頓原子說 → 湯姆森陰極射線 → 拉塞福 α 粒子散射 → 查兌克中子發現",
+      headers: ["1+N 推演維度", "湯姆森（西瓜模型）", "拉塞福（行星有核模型）", "查兌克（中子發現）"],
+      rows: [
+        ["關鍵實驗 (1)", "陰極射線管偏轉實驗（測得電子荷質比 e/m）", "α 粒子撞擊極薄金箔散射實驗", "α 粒子撞擊鈹(Be)金屬板產生不帶電輻射"],
+        ["異常現象觀察 (N1)", "無論換哪種金屬電極，射線均向正極偏轉", "絕大多數 α 粒子直接穿透，極少數（約 1/8000）大角度反彈", "該輻射不受電場、磁場偏轉，卻能撞出石蠟中的質子"],
+        ["因果結論與模型 (N2)", "原子內含帶負電的「電子」，原子並非不可分割", "原子內部絕大部分為空曠空間，正電荷與絕大部分質量集中於極小的「原子核」", "證實原子核內存在電中性、質量與質子相近的「中子」"]
+      ]
+    },
+    {
+      id: "PHY-1-3A",
+      title: "[PHY-1-3A] Ch.3-1 物體的運動｜等加速度運動與鉛直拋體",
+      syllabus: "3-1-1 位移與路徑長 ｜ 3-1-2 x-t / v-t / a-t 圖 ｜ 3-1-3 等加速度 ｜ 3-1-4 自由落體 ｜ 3-1-5 鉛直上拋",
+      headers: ["1+N 推演維度", "x-t / v-t / a-t 圖形判讀", "自由落體 (初速 v₀ = 0)", "鉛直上拋 (初速 v₀ 向上)"],
+      rows: [
+        ["核心物理法則 (1)", "v-t 圖「斜率」＝加速度 a；v-t 圖「面積」＝位移 Δx", "僅受重力，全程為向下之等加速度運動（a = g）", "僅受重力，全程加速度恆為向下 g（最高點 a 仍為 g）"],
+        ["時間與高度公式 (N1)", "x-t 圖切線斜率＝瞬時速度；曲線凹向上代表 a > 0", "落地時間 t = √(2H/g)；末速 v = √(2gH)", "上升時間 t上 = v₀/g；最大高度 H = v₀²/(2g)"],
+        ["比例與對稱規律 (N2)", "折返點特徵：v-t 圖穿過時間軸（速度變號，面積正負抵銷）", "第 1、2、3 秒內位移比 ＝ 1 : 3 : 5（奇數比）", "上升時間 ＝ 下降時間；同高度處上升與下降「速率相等、速度反向」"]
+      ]
+    },
+    {
+      id: "PHY-1-3B",
+      title: "[PHY-1-3B] Ch.3-2 牛頓三大運動定律與克卜勒行星定律",
+      syllabus: "3-2-1~4 彈力/摩擦力/正向力/視重 ｜ 3-2-5~7 牛頓一二三定律 ｜ 3-3 克卜勒三定律",
+      headers: ["1+N 推演維度", "牛頓第一定律 (慣性)", "牛頓第二定律 (F = ma)", "牛頓第三定律 (作用力與反作用力)"],
+      rows: [
+        ["成立條件與核心 (1)", "合力 ΣF = 0 時，靜者恆靜，動者恆作等速度直線運動", "合力 ΣF ≠ 0 時，物體產生加速度 a，方向與合力相同", "A 施力於 B，B 同時施等大反向力於 A（成對出現）"],
+        ["作用對象與抵銷 (N1)", "僅討論「單一受力物體」的狀態維持能力（質量越大慣性越大）", "a 與合力成正比、與質量成反比（視重變化：加速上升視重變大）", "作用在「兩個不同物體」上，因此「絕對不可互相抵銷」"],
+        ["克卜勒定律連結 (N2)", "第一定律（軌道定律）：行星繞太陽作橢圓軌道運動，太陽位於一焦點", "第二定律（等面積定律）：單位時間掃過面積相等（近日點快、遠日點慢）", "第三定律（週期定律）：R³ / T² ＝ 定值（僅與中心天體質量有關）"]
+      ]
+    },
+    {
+      id: "PHY-1-4A",
+      title: "[PHY-1-4A] Ch.4-1 光的波動與幾何光學｜反射、折射、干涉與繞射",
+      syllabus: "4-1-1 微粒與波動說 ｜ 4-1-2 反射與平面鏡 ｜ 4-1-3 司乃耳定律 ｜ 4-1-5 干涉 ｜ 4-1-6 繞射",
+      headers: ["1+N 推演維度", "光的反射 (平面鏡成像)", "光的折射 (司乃耳定律)", "光的干涉與繞射 (波動性證據)"],
+      rows: [
+        ["核心定律公式 (1)", "入射角 θ₁ ＝ 反射角 θ₁'（三線共平面）", "n₁ sinθ₁ ＝ n₂ sinθ₂（光速 v = c / n，頻率 f 恆不變）", "雙狹縫干涉：波程差 ΔL = nλ（亮紋）或 (n - ½)λ（暗紋）"],
+        ["現象與成像特徵 (N1)", "正立、左右相反、大小相等之「虛像」，物距 ＝ 像距", "光由光疏(空氣)進入光密(水/玻璃)，折射線「偏向法線」，視深 < 實深", "單狹縫繞射：中央亮帶最寬（寬度為其他亮帶的 2 倍）"],
+        ["關鍵應用與極限 (N2)", "鏡面旋轉 θ 角，反射光線旋轉 2θ 角（光槓桿放大微小位移）", "全反射條件：光由光密射向光疏，且入射角大於臨界角（光纖通訊）", "楊格雙狹縫實驗正式確立光的波動說；狹縫越窄繞射越明顯"]
+      ]
+    },
+    {
+      id: "PHY-1-4B",
+      title: "[PHY-1-4B] Ch.4-2~4-5 電與磁的統一｜電流磁效應、電磁感應與都卜勒",
+      syllabus: "4-2 電流磁效應 ｜ 4-3 冷次定律、發電機、變壓器 ｜ 4-4 馬克士威 ｜ 4-5 都卜勒效應",
+      headers: ["1+N 推演維度", "電流磁效應 (電生磁)", "電磁感應 (磁生電)", "電磁波與都卜勒效應"],
+      rows: [
+        ["發現者與定則 (1)", "厄斯特發現；安培右手定則（大拇指電流、四指磁場方向）", "法拉第發現；冷次定律（感應電流磁場永遠「反抗」原磁通量變化）", "馬克士威統合電磁理論；赫茲實驗證實電磁波存在"],
+        ["量化規律與方向 (N1)", "長直導線 B ∝ I / r；螺線管內部 B ∝ n·I（均勻磁場）", "僅當封閉線圈內「磁通量隨時間改變」時才產生感應電流", "波源與觀察者「互相接近」時接收頻率 f' 變高（藍移）；遠離則變低（紅移）"],
+        ["生活科技應用 (N2)", "電磁鐵、電磁繼電器、馬達（電動機）", "發電機、感應爐（渦電流加熱）、變壓器（僅限交流電，V₁/V₂ = N₁/N₂）", "警車鳴笛聲調變化、測速照相雷達、宇宙膨脹紅移觀測"]
+      ]
+    },
+    {
+      id: "PHY-1-5",
+      title: "[PHY-1-5] Ch.5 能量｜功、力學能守恆、熱功當量與質能互換",
+      syllabus: "5-1 功與力學能守恆 ｜ 5-2 溫標與內能 ｜ 5-3 焦耳熱功當量 ｜ 5-4 質能互換與核能",
+      headers: ["1+N 推演維度", "功與功能定理", "力學能守恆定律", "熱功當量與質能互換"],
+      rows: [
+        ["核心數學式 (1)", "W ＝ F · Δx · cosθ（力與位移垂直時作功為 0）", "U₁ + K₁ ＝ U₂ + K₂（mgh₁ + ½mv₁² ＝ mgh₂ + ½mv₂²）", "熱功當量：1 cal ＝ 4.186 J；質能互換：E ＝ Δm · c²"],
+        ["成立前提條件 (N1)", "所有外力作功總和 W合 ＝ ΔK（動能變化量）", "僅受「保守力」（重力、彈力）作功，無摩擦力或空氣阻力損耗", "絕對溫標 K ＝ °C + 273.15；理想氣體內能僅與絕對溫度 T 成正比"],
+        ["考題陷阱辨析 (N2)", "手提重物水平等速行走，重力與提力皆與位移垂直，作功皆為 0", "沿不同光滑斜面滑下同一高度，落地「速率相等」，但所需時間不同", "核分裂與核融合皆因反應後總質量減少（質量虧損 Δm）而釋放巨大能量"]
+      ]
+    },
+    {
+      id: "PHY-1-6",
+      title: "[PHY-1-6] Ch.6 量子現象｜光電效應、物質波與波耳氫原子模型",
+      syllabus: "6-1 黑體輻射 ｜ 6-2 光電效應 ｜ 6-3 物質波 ｜ 6-4 波耳氫原子模型與原子光譜",
+      headers: ["1+N 推演維度", "光電效應 (光的粒子性)", "德布羅意物質波 (粒子波動性)", "波耳氫原子模型 (能階躍遷)"],
+      rows: [
+        ["核心公式 (1)", "光子能量 E ＝ h·f ＝ hc / λ；最大動能 Kmax ＝ h·f - W₀", "物質波波長 λ ＝ h / p ＝ h / (m·v)", "能階公式 En ＝ -13.6 / n² (eV)；躍遷光子能量 ΔE ＝ |E高 - E低| ＝ hf"],
+        ["關鍵決定因素 (N1)", "能否逸出光電子取決於入射光「頻率 f ≥ 底限頻率 f₀」，與光強度無關", "質量越小、速度越慢的微觀粒子（如電子），波長越長、波動性越顯著", "電子在穩定軌道上不輻射電磁波；角動量量子化 L = n(h/2π)"],
+        ["強度與光譜意義 (N2)", "提高光強度（光子數變多）→ 飽和光電流變大，但光電子最大動能不變", "電子束通過雙狹縫或晶體產生干涉繞射圖樣，證實物質波存在", "低能階→高能階產生「吸收光譜(暗線)」；高能階→低能階產生「發射光譜(明線)」"]
+      ]
+    },
+    {
+      id: "PHY-1-7",
+      title: "[PHY-1-7] Ch.7 宇宙學｜宇宙大爆炸、哈伯定律與暗能量",
+      syllabus: "7-1 宇宙大爆炸 ｜ 7-2 暗能量 ｜ 7-3 哈伯定律 ｜ 7-4 愛因斯坦場方程式",
+      headers: ["1+N 推演維度", "哈伯定律 (宇宙膨脹證據)", "宇宙大爆炸 (Big Bang) 證據", "暗物質與暗能量"],
+      rows: [
+        ["核心關係式 (1)", "v ＝ H₀ · d（遙遠星系遠離速率 v 與距離 d 成正比）", "宇宙誕生於約 138 億年前高溫高密度奇點，隨膨脹冷卻演化", "廣義相對論（愛因斯坦場方程式）描述質量與能量決定時空曲率"],
+        ["觀測數據證據 (N1)", "遙遠星系光譜普遍出現「紅移現象」（波長變長），且無宇宙中心點", "1. 星系退行紅移 2. 宇宙微波背景輻射(CMB, 約 2.7 K) 3. 氫氦元素豐度比(3:1)", "暗物質提供額外重力維持星系旋轉不散開；暗能量推動宇宙「加速膨脹」"],
+        ["年齡估算推論 (N2)", "哈伯時間 t ≈ 1 / H₀，可用於估算宇宙膨脹至今的年齡尺度", "微波背景輻射呈現高度均勻性，為早期高溫火球冷卻後的殘留電磁波", "一般可見重子物質僅占宇宙總質能約 5%，其餘為暗物質(約27%)與暗能量(約68%)"]
+      ]
+    }
+  ];
 
-😃 [PHY-1-2] 高一物理 ch.2物質的組成與交互作用2-1物質的組成物質的三態2-2原子的尺度與結構-原子結構發展史2-3物質間的交互作用2-3-1重力萬有引力重力場2-3-2電磁力2-3-3強力2-3-4弱力（10 份來源）
+  let topics = [];
+  let currentIndex = 0;
 
-😃 [PHY-1-2] 高一物理 ch.2物質的組成與交互作用2-1物質的組成物質的三態2-2原子的尺度與結構-原子結構發展史2-3物質間的交互作用2-3-1重力萬有引力重力場2-3-2電磁力2-3-3強力2-3-4弱力（9 份來源）
+  function loadTopics() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          topics = parsed;
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn("讀取本地資料失敗，改用內建預設資料", e);
+    }
+    topics = JSON.parse(JSON.stringify(DEFAULT_TOPICS));
+    saveTopics();
+  }
 
-😃 [PHY-1-2] 高一物理 ch.2物質的組成與交互作用2-1物質的組成物質的三態2-2原子的尺度與結構-原子結構發展史2-3物質間的交互作用2-3-1重力萬有引力重力場2-3-2電磁力2-3-3強力2-3-4弱力（8 份來源）
+  function saveTopics() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(topics));
+    } catch (e) {
+      console.warn("儲存失敗", e);
+    }
+  }
 
-🧲 2-3 物質間的基本交互作用（1 份來源）
+  function renderSelect() {
+    const sel = document.getElementById("topicSelect");
+    sel.innerHTML = "";
+    topics.forEach((t, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = t.title;
+      sel.appendChild(opt);
+    });
+    sel.value = currentIndex;
+  }
 
-😃 [PHY-1-3] 高一上物理 ch.3物體的運動3-1-1位移與路徑長速度、速率與加速度3-1-2對時間的關係圖3-1-3等加速度運動3-1-4自由落體3-1-5鉛直上拋3-2牛頓運動定律3-2-1生活中常見的力－彈力3-2-2摩擦力3-2-3正向力3-2-4視重與實重3-2-5牛頓第一運動定律3-2-6牛頓第二運動定律3-2-7牛頓第三運動定律3-3克卜勒行星定律（162 份來源）
+  function renderTable() {
+    const topic = topics[currentIndex];
+    document.getElementById("topicMeta").innerHTML =
+      `<strong>📌 對應課綱與核心子題：</strong>${topic.syllabus}`;
 
-😃 [PHY-1-3] 高一上物理 ch.3物體的運動3-1-1位移與路徑長速度、速率與加速度3-1-2對時間的關係圖3-1-3等加速度運動3-1-4自由落體3-1-5鉛直上拋3-2牛頓運動定律3-2-1生活中常見的力－彈力3-2-2摩擦力3-2-3正向力3-2-4視重與實重3-2-5牛頓第一運動定律3-2-6牛頓第二運動定律3-2-7牛頓第三運動定律3-3克卜勒行星定律（33 份來源）
+    const thead = document.getElementById("tableHead");
+    const tbody = document.getElementById("tableBody");
+    thead.innerHTML = "";
+    tbody.innerHTML = "";
 
-😃 [PHY-1-3] 高一上物理 ch.3物體的運動3-1-1位移與路徑長速度、速率與加速度3-1-2對時間的關係圖3-1-3等加速度運動3-1-4自由落體3-1-5鉛直上拋3-2牛頓運動定律3-2-1生活中常見的力－彈力3-2-2摩擦力3-2-3正向力3-2-4視重與實重3-2-5牛頓第一運動定律3-2-6牛頓第二運動定律3-2-7牛頓第三運動定律3-3克卜勒行星定律（23 份來源）
+    const trHead = document.createElement("tr");
+    topic.headers.forEach((h) => {
+      const th = document.createElement("th");
+      th.textContent = h;
+      trHead.appendChild(th);
+    });
+    thead.appendChild(trHead);
 
-😃 [PHY-1-3] 高一上物理 ch.3物體的運動3-1-1位移與路徑長速度、速率與加速度3-1-2對時間的關係圖3-1-3等加速度運動3-1-4自由落體3-1-5鉛直上拋3-2牛頓運動定律3-2-1生活中常見的力－彈力3-2-2摩擦力3-2-3正向力3-2-4視重與實重3-2-5牛頓第一運動定律3-2-6牛頓第二運動定律3-2-7牛頓第三運動定律3-3克卜勒行星定律（11 份來源）
+    topic.rows.forEach((row, rIdx) => {
+      const tr = document.createElement("tr");
+      row.forEach((cellText, cIdx) => {
+        const td = document.createElement("td");
+        td.textContent = cellText;
+        if (cIdx > 0) {
+          td.classList.add("cell-interactive");
+          td.dataset.row = rIdx;
+          td.dataset.col = cIdx;
+          td.addEventListener("click", () => {
+            if (td.classList.contains("cell-masked")) {
+              td.classList.remove("cell-masked");
+              td.classList.add("cell-revealed");
+            } else {
+              td.classList.add("cell-masked");
+              td.classList.remove("cell-revealed");
+            }
+          });
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
 
-😃 [PHY-1-3] 高一上物理 ch.3物體的運動3-1-1位移與路徑長速度、速率與加速度3-1-2對時間的關係圖3-1-3等加速度運動3-1-4自由落體3-1-5鉛直上拋3-2牛頓運動定律3-2-1生活中常見的力－彈力3-2-2摩擦力3-2-3正向力3-2-4視重與實重3-2-5牛頓第一運動定律3-2-6牛頓第二運動定律3-2-7牛頓第三運動定律3-3克卜勒行星定律（10 份來源）
+  function maskRandom(ratio = 0.5) {
+    const cells = document.querySelectorAll("#tableBody .cell-interactive");
+    cells.forEach((td) => {
+      td.classList.remove("cell-revealed");
+      if (Math.random() < ratio) {
+        td.classList.add("cell-masked");
+      } else {
+        td.classList.remove("cell-masked");
+      }
+    });
+  }
 
-😃 [PHY-1-3] 高一上物理 ch.3物體的運動3-1-1位移與路徑長速度、速率與加速度3-1-2對時間的關係圖3-1-3等加速度運動3-1-4自由落體3-1-5鉛直上拋3-2牛頓運動定律3-2-1生活中常見的力－彈力3-2-2摩擦力3-2-3正向力3-2-4視重與實重3-2-5牛頓第一運動定律3-2-6牛頓第二運動定律3-2-7牛頓第三運動定律3-3克卜勒行星定律（7 份來源）
+  function maskCoreRow() {
+    const cells = document.querySelectorAll("#tableBody .cell-interactive");
+    cells.forEach((td) => {
+      td.classList.remove("cell-revealed");
+      if (td.dataset.row === "0") {
+        td.classList.add("cell-masked");
+      } else {
+        td.classList.remove("cell-masked");
+      }
+    });
+  }
 
-😃 [PHY-1-3] 高一上物理 ch.3物體的運動3-1-1位移與路徑長速度、速率與加速度3-1-2對時間的關係圖3-1-3等加速度運動3-1-4自由落體3-1-5鉛直上拋3-2牛頓運動定律3-2-1生活中常見的力－彈力3-2-2摩擦力3-2-3正向力3-2-4視重與實重3-2-5牛頓第一運動定律3-2-6牛頓第二運動定律3-2-7牛頓第三運動定律3-3克卜勒行星定律（5 份來源）
+  function maskAll() {
+    document.querySelectorAll("#tableBody .cell-interactive").forEach((td) => {
+      td.classList.remove("cell-revealed");
+      td.classList.add("cell-masked");
+    });
+  }
 
-😃 [PHY-1-3] 高一上物理 ch.3物體的運動3-1-1位移與路徑長速度、速率與加速度3-1-2對時間的關係圖3-1-3等加速度運動3-1-4自由落體3-1-5鉛直上拋3-2牛頓運動定律3-2-1生活中常見的力－彈力3-2-2摩擦力3-2-3正向力3-2-4視重與實重3-2-5牛頓第一運動定律3-2-6牛頓第二運動定律3-2-7牛頓第三運動定律3-3克卜勒行星定律（5 份來源）
+  function revealAll() {
+    document.querySelectorAll("#tableBody .cell-interactive").forEach((td) => {
+      td.classList.remove("cell-masked", "cell-revealed");
+    });
+  }
 
-😃 [PHY-1-3] 高一上物理 ch.3物體的運動3-1-1位移與路徑長速度、速率與加速度3-1-2對時間的關係圖3-1-3等加速度運動3-1-4自由落體3-1-5鉛直上拋3-2牛頓運動定律3-2-1生活中常見的力－彈力3-2-2摩擦力3-2-3正向力3-2-4視重與實重3-2-5牛頓第一運動定律3-2-6牛頓第二運動定律3-2-7牛頓第三運動定律3-3克卜勒行星定律（5 份來源）
+  function handleImport() {
+    const raw = document.getElementById("customInput").value.trim();
+    if (!raw) {
+      alert("請先貼上表格或章節目錄文字！");
+      return;
+    }
 
-😃 [PHY-1-3] 高一上物理 ch.3物體的運動3-1-1位移與路徑長速度、速率與加速度3-1-2對時間的關係圖3-1-3等加速度運動3-1-4自由落體3-1-5鉛直上拋3-2牛頓運動定律3-2-1生活中常見的力－彈力3-2-2摩擦力3-2-3正向力3-2-4視重與實重3-2-5牛頓第一運動定律3-2-6牛頓第二運動定律3-2-7牛頓第三運動定律3-3克卜勒行星定律（2 份來源）
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    // 判斷是否為「|」或「Tab」分隔的自訂 1+N 表格
+    if (lines.length >= 2 && (lines[0].includes("|") || lines[0].includes("\t"))) {
+      const sep = lines[0].includes("|") ? "|" : "\t";
+      const parseLine = (line) =>
+        line.split(sep).map(s => s.trim()).filter((_, i, arr) => !(sep === "|" && (i === 0 || i === arr.length - 1) && _ === ""));
 
-😃 [PHY-1-4] 高一物理ch.4電與磁的統一4-1光4-1-1光的微粒說與波動說4-1-2幾何光學-反射平面鏡成像光槓桿原理4-1-3折射司乃耳定律視深與實深4-1-4水波槽4-1-5物理光學-干涉4-1-6光的繞射4-2電流磁效應4-2-1長直導線磁場4-2-2環形導線磁場4-2-3螺線管磁場4-3電磁感應4-3-1磁通量4-3-2冷次定律4-3-3發電機4-3-4渦電流4-3-5變壓器原理 4-4電與磁馬克士威電磁理論4-5都卜勒效應（115 份來源）
+      const headers = parseLine(lines[0]);
+      const rows = [];
+      for (let i = 1; i < lines.length; i++) {
+        if (/^[-|: ]+$/.test(lines[i])) continue; // 略過 Markdown 表格分隔線
+        const cols = parseLine(lines[i]);
+        if (cols.length >= 2) {
+          while (cols.length < headers.length) cols.push("—");
+          rows.push(cols.slice(0, headers.length));
+        }
+      }
 
-😃 [PHY-1-4] 高一物理ch.4電與磁的統一4-1光4-1-1光的微粒說與波動說4-1-2幾何光學-反射平面鏡成像光槓桿原理4-1-3折射司乃耳定律視深與實深4-1-4水波槽4-1-5物理光學-干涉4-1-6光的繞射4-2電流磁效應4-2-1長直導線磁場4-2-2環形導線磁場4-2-3螺線管磁場4-3電磁感應4-3-1磁通量4-3-2冷次定律4-3-3發電機4-3-4渦電流4-3-5變壓器原理 4-4電與磁馬克士威電磁理論4-5都卜勒效應（105 份來源）
+      if (rows.length > 0) {
+        const newTopic = {
+          id: "CUSTOM-" + Date.now(),
+          title: `📝 自訂 1+N 表格：${headers.slice(1).join(" vs ")}`,
+          syllabus: "使用者自訂匯入之 1+N 因果比較矩陣",
+          headers: headers,
+          rows: rows
+        };
+        topics.unshift(newTopic);
+        currentIndex = 0;
+        saveTopics();
+        renderSelect();
+        renderTable();
+        document.getElementById("customInput").value = "";
+        alert("已成功匯入並切換至自訂 1+N 表格！");
+        return;
+      }
+    }
 
-😃 [PHY-1-4] 高一物理ch.4電與磁的統一4-1光4-1-1光的微粒說與波動說4-1-2幾何光學-反射平面鏡成像光槓桿原理4-1-3折射司乃耳定律視深與實深4-1-4水波槽4-1-5物理光學-干涉4-1-6光的繞射4-2電流磁效應4-2-1長直導線磁場4-2-2環形導線磁場4-2-3螺線管磁場4-3電磁感應4-3-1磁通量4-3-2冷次定律4-3-3發電機4-3-4渦電流4-3-5變壓器原理 4-4電與磁馬克士威電磁理論4-5都卜勒效應（17 份來源）
+    // 否則視為章節目錄清單解析
+    const uniqueChapters = new Map();
+    lines.forEach((line) => {
+      const clean = line.replace(/^[•\-\*\s😃🧲]+/, "").replace(/（\d+\s*份來源）/g, "").trim();
+      const match = clean.match(/^\[(PHY-[^\]]+)\]\s*(.+)$/);
+      if (match) {
+        const code = match[1];
+        if (!uniqueChapters.has(code)) {
+          uniqueChapters.set(code, clean);
+        }
+      }
+    });
 
-😃 [PHY-1-4] 高一物理ch.4電與磁的統一4-1光4-1-1光的微粒說與波動說4-1-2幾何光學-反射平面鏡成像光槓桿原理4-1-3折射司乃耳定律視深與實深4-1-4水波槽4-1-5物理光學-干涉4-1-6光的繞射4-2電流磁效應4-2-1長直導線磁場4-2-2環形導線磁場4-2-3螺線管磁場4-3電磁感應4-3-1磁通量4-3-2冷次定律4-3-3發電機4-3-4渦電流4-3-5變壓器原理 4-4電與磁馬克士威電磁理論4-5都卜勒效應（12 份來源）
+    if (uniqueChapters.size > 0) {
+      let addedCount = 0;
+      uniqueChapters.forEach((fullTitle, code) => {
+        const exists = topics.some(t => t.id === code);
+        if (!exists) {
+          topics.push({
+            id: code,
+            title: fullTitle,
+            syllabus: fullTitle,
+            headers: ["1+N 推演維度", "核心定義 (1)", "因果規律 (N1)", "高頻考點與迷思 (N2)"],
+            rows: [
+              ["單元主題", fullTitle, "請依課綱重點填入公式或定律", "請填入常見題型陷阱"],
+              ["觀念連結", "與前一章節之關聯", "實驗證據或現象觀察", "生活與科技應用"]
+            ]
+          });
+          addedCount++;
+        }
+      });
+      saveTopics();
+      renderSelect();
+      alert(`已掃描並去重完成！${addedCount > 0 ? "新增了 " + addedCount + " 個新章節。" : "清單中的 [PHY-1-1]～[PHY-1-7] 皆已內建完整 1+N 表格，請直接從上方下拉選單切換使用！"}`);
+    } else {
+      alert("無法辨識格式，請確認每行包含「|」分隔符號或「[PHY-1-X]」標籤。");
+    }
+  }
 
-😃 [PHY-1-4] 高一物理ch.4電與磁的統一4-1光4-1-1光的微粒說與波動說4-1-2幾何光學-反射平面鏡成像光槓桿原理4-1-3折射司乃耳定律視深與實深4-1-4水波槽4-1-5物理光學-干涉4-1-6光的繞射4-2電流磁效應4-2-1長直導線磁場4-2-2環形導線磁場4-2-3螺線管磁場4-3電磁感應4-3-1磁通量4-3-2冷次定律4-3-3發電機4-3-4渦電流4-3-5變壓器原理 4-4電與磁馬克士威電磁理論4-5都卜勒效應（3 份來源）
+  document.getElementById("topicSelect").addEventListener("change", (e) => {
+    currentIndex = parseInt(e.target.value, 10);
+    renderTable();
+  });
+  document.getElementById("btnMaskRandom").addEventListener("click", () => maskRandom(0.5));
+  document.getElementById("btnMaskCore").addEventListener("click", maskCoreRow);
+  document.getElementById("btnMaskAll").addEventListener("click", maskAll);
+  document.getElementById("btnRevealAll").addEventListener("click", revealAll);
+  document.getElementById("btnImport").addEventListener("click", handleImport);
+  document.getElementById("btnResetDefault").addEventListener("click", () => {
+    if (confirm("確定要清除自訂修改並恢復內建全冊高一物理資料嗎？")) {
+      localStorage.removeItem(STORAGE_KEY);
+      loadTopics();
+      currentIndex = 0;
+      renderSelect();
+      renderTable();
+    }
+  });
 
-😃 [PHY-1-4] 高一物理ch.4電與磁的統一4-1光4-1-1光的微粒說與波動說4-1-2幾何光學-反射平面鏡成像光槓桿原理4-1-3折射司乃耳定律視深與實深4-1-4水波槽4-1-5物理光學-干涉4-1-6光的繞射4-2電流磁效應4-2-1長直導線磁場4-2-2環形導線磁場4-2-3螺線管磁場4-3電磁感應4-3-1磁通量4-3-2冷次定律4-3-3發電機4-3-4渦電流4-3-5變壓器原理 4-4電與磁馬克士威電磁理論4-5都卜勒效應（1 份來源）
-
-😃 [PHY-1-5] 高一物理ch.5能量 5-1功與能量的形式5-1-1功5-1-2功率5-1-3動能與功能定理5-1-4近地重力位能及力學能守恆5-2微觀尺度下的能量5-2-1溫標的轉換5-2-2物質的熱運動模型5-2-3理想氣體的內能5-3能量間的轉換--功與熱的轉換(焦耳實驗)  5-4質能互換5-4-1核能與輻射5-4-2能源的有效利用（126 份來源）
-
-😃 [PHY-1-5] 高一物理ch.5能量 5-1功與能量的形式5-1-1功5-1-2功率5-1-3動能與功能定理5-1-4近地重力位能及力學能守恆5-2微觀尺度下的能量5-2-1溫標的轉換5-2-2物質的熱運動模型5-2-3理想氣體的內能5-3能量間的轉換--功與熱的轉換(焦耳實驗) 5-4質能互換5-4-1核能與輻射5-4-2能源的有效利用（5 份來源）
-
-😃 [PHY-1-5] 高一物理ch.5能量 5-1功與能量的形式5-1-1功5-1-2功率5-1-3動能與功能定理5-1-4近地重力位能及力學能守恆5-2微觀尺度下的能量5-2-1溫標的轉換5-2-2物質的熱運動模型5-2-3理想氣體的內能5-3能量間的轉換--功與熱的轉換(焦耳實驗) 5-4質能互換5-4-1核能與輻射5-4-2能源的有效利用（1 份來源）
-
-😃 [PHY-1-5] 高一物理ch.5能量 5-1功與能量的形式5-1-1功5-1-2功率5-1-3動能與功能定理5-1-4近地重力位能及力學能守恆5-2微觀尺度下的能量5-2-1溫標的轉換5-2-2物質的熱運動模型5-2-3理想氣體的內能5-3能量間的轉換--功與熱的轉換(焦耳實驗) 5-4質能互換5-4-1核能與輻射5-4-2能源的有效利用（1 份來源）
-
-😃 [PHY-1-5] 高一物理ch.5能量 5-1功與能量的形式5-1-1功5-1-2功率5-1-3動能與功能定理5-1-4近地重力位能及力學能守恆5-2微觀尺度下的能量5-2-1溫標的轉換5-2-2物質的熱運動模型5-2-3理想氣體的內能5-3能量間的轉換--功與熱的轉換(焦耳實驗) 5-4質能互換5-4-1核能與輻射5-4-2能源的有效利用（1 份來源）
-
-😃 [PHY-1-5] 高一物理ch.5能量 5-1功與能量的形式5-1-1功5-1-2功率5-1-3動能與功能定理5-1-4近地重力位能及力學能守恆5-2微觀尺度下的能量5-2-1溫標的轉換5-2-2物質的熱運動模型5-2-3理想氣體的內能5-3能量間的轉換--功與熱的轉換(焦耳實驗) 5-4質能互換5-4-1核能與輻射5-4-2能源的有效利用（1 份來源）
-
-😃 [PHY-1-6] 高一物理 ch.6量子現象6-1量子論的起源-黑體輻射6-2光電效應6-2-1底限頻率6-2-2光量子論6-3波粒二象性-物質波6-4原子光譜6-4-1拉塞福原子模型的困境6-4-2波耳氫原子模型6-4-3原子能階躍遷（吸收光譜與發射光譜） （148 份來源）
-
-😃 [PHY-1-6] 高一物理 ch.6量子現象6-1量子論的起源-黑體輻射6-2光電效應6-2-1底限頻率6-2-2光量子論6-3波粒二象性-物質波6-4原子光譜6-4-1拉塞福原子模型的困境6-4-2波耳氫原子模型6-4-3原子能階躍遷（吸收光譜與發射光譜）（26 份來源）
-
-😃 [PHY-1-6] 高一物理 ch.6量子現象6-1量子論的起源-黑體輻射6-2光電效應6-2-1底限頻率6-2-2光量子論6-3波粒二象性-物質波6-4原子光譜6-4-1拉塞福原子模型的困境6-4-2波耳氫原子模型6-4-3原子能階躍遷（吸收光譜與發射光譜）（8 份來源）
-
-😃 [PHY-1-6] 高一物理 ch.6量子現象6-1量子論的起源-黑體輻射6-2光電效應6-2-1底限頻率6-2-2光量子論6-3波粒二象性-物質波6-4原子光譜6-4-1拉塞福原子模型的困境6-4-2波耳氫原子模型6-4-3原子能階躍遷（吸收光譜與發射光譜）（6 份來源）
-
-😃 [PHY-1-6] 高一物理 ch.6量子現象6-1量子論的起源-黑體輻射6-2光電效應6-2-1底限頻率6-2-2光量子論6-3波粒二象性-物質波6-4原子光譜6-4-1拉塞福原子模型的困境6-4-2波耳氫原子模型6-4-3原子能階躍遷（吸收光譜與發射光譜）（2 份來源）
-
-😃 [PHY-1-6] 高一物理 ch.6量子現象6-1量子論的起源-黑體輻射6-2光電效應6-2-1底限頻率6-2-2光量子論6-3波粒二象性-物質波6-4原子光譜6-4-1拉塞福原子模型的困境6-4-2波耳氫原子模型6-4-3原子能階躍遷（吸收光譜與發射光譜）（2 份來源）
-
-😃 [PHY-1-7] 高一物理 第7章 宇宙學 7-1宇宙大爆炸7-2暗能量7-3哈伯定律7-4愛因斯坦場方程式（23 份來源）
+  loadTopics();
+  renderSelect();
+  renderTable();
+</script>
+</body>
+</html>
